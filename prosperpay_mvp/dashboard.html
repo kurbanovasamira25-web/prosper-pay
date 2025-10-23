@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProsperPay — кабинет</title>
+<style>
+:root{
+  --bg:#f6f8ff; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+  --p1:#2563eb; --p2:#06b6d4; --ok:#16a34a; --bad:#ef4444;
+  --ring:0 16px 42px rgba(37,99,235,.26); --shadow:0 14px 36px rgba(2,8,23,.08);
+  --r:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f5f8ff,#f7fbff 55%,#f8fafc);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Inter",Segoe UI,Roboto}
+.app{max-width:1000px;margin:0 auto;padding:24px}
+.hero{display:flex;gap:16px;align-items:center;color:#fff;padding:22px;border-radius:26px;background:linear-gradient(135deg,#22d3ee,#3b82f6);box-shadow:var(--ring)}
+.logo{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#60a5fa,#22d3ee);font-size:30px}
+h1{margin:2px 0 0;font-size:30px} .sub{opacity:.95}
+.pill{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.22);backdrop-filter:blur(2px);font-weight:700}
+.grid{display:grid;gap:16px;margin-top:16px}
+@media(min-width:930px){.grid{grid-template-columns:1.1fr .9fr}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;animation:pop .2s ease-out}
+@keyframes pop{from{transform:translateY(6px);opacity:0} to{transform:none;opacity:1}}
+.card h3{margin:0 0 8px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.kpi{padding:16px;border-radius:16px;background:#fbfdff;border:1px solid #eef2ff;position:relative;overflow:hidden}
+.kpi .emoji{position:absolute;right:12px;top:10px;opacity:.18;font-size:26px}
+.label{color:var(--muted);font-weight:800;letter-spacing:.2px}
+.big{font-size:38px;font-weight:800}
+.up{color:var(--ok);font-weight:800} .down{color:var(--bad);font-weight:800}
+.section{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;box-shadow:0 12px 28px rgba(37,99,235,.25)}
+.btn.secondary{background:#eef2ff;color:#1e3a8a} .btn.ghost{background:#f1f5f9;color:#0f172a}
+.box{padding:10px;border-radius:16px;border:1px solid #eef2ff;background:#fbfdff}
+canvas{width:100%;height:220px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;font:inherit}
+input:focus,select:focus,textarea:focus{border-color:#bfdbfe;box-shadow:0 0 0 4px #dbeafe;outline:none}
+.cols{display:grid;gap:10px} @media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+.goalList{display:grid;gap:12px}
+.goal{padding:14px;border:1px solid #eaeef7;border-radius:16px;background:#fff}
+.goalTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{height:10px;border-radius:999px;background:#eef2ff;overflow:hidden;margin-top:8px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#22d3ee)}
+.chip{font-size:12px;color:#1e293b;background:#eff6ff;border:1px solid #dbeafe;padding:4px 8px;border-radius:999px}
+.rates{display:grid;gap:10px} @media(min-width:760px){.rates{grid-template-columns:repeat(3,1fr)}}
+.rate{padding:16px;border:1px solid #eef2ff;border-radius:16px;background:#fbfdff}
+.rate b{font-size:20px}
+.tip{padding:18px;border-radius:18px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;box-shadow:var(--ring)}
+.tiny{color:#64748b;font-size:12px}
+.nav{position:sticky;bottom:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:rgba(255,255,255,.75);backdrop-filter:blur(6px);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(2,8,23,.12);margin-top:16px}
+.nav button{background:#fff;border:1px solid #eaeef7}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div class="logo">💎</div>
+    <div>
+      <div class="pill">PROSPERPAY · личные финансы</div>
+      <h1 id="hello">Привет!</h1>
+      <div class="sub">Твой баланс за месяц растёт на <b>+12%</b> 🚀</div>
+    </div>
+    <div style="margin-left:auto"><button class="btn ghost" id="edit">⚙️ Профиль</button></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="section"><h3>📊 Сводка</h3></div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="emoji">👛</div>
+          <div class="label">Баланс</div><div class="big" id="kpi-balance">—</div>
+        </div>
+        <div class="kpi">
+          <div class="emoji">📈</div>
+          <div class="label">Доход</div><div class="up">+12%</div>
+        </div>
+        <div class="kpi">
+          <div class="emoji">💳</div>
+          <div class="label">Расходы</div><div class="big down" id="kpi-exp">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section"><h3>📈 Динамика доходов и расходов</h3></div>
+      <div class="box"><canvas id="chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="section">
+        <h3>💱 Курс валют</h3>
+        <button id="updRates" class="btn secondary">🔄 Обновить</button>
+      </div>
+      <div class="rates">
+        <div class="rate"><div class="tiny">USD → KZT</div><b id="r1">—</b></div>
+        <div class="rate"><div class="tiny">USD → RUB</div><b id="r2">—</b></div>
+        <div class="rate"><div class="tiny">KZT → RUB</div><b id="r3">—</b></div>
+      </div>
+      <div class="tiny" style="margin-top:8px" id="rateSrc">Источник: —</div>
+    </div>
+
+    <div class="card">
+      <div class="section">
+        <h3>💡 Умные советы</h3>
+        <div class="row">
+          <span class="chip" id="tipIndex">1/6</span>
+          <button class="btn secondary" id="nextTip">➡️ Следующий</button>
+        </div>
+      </div>
+      <div class="tip" id="tipBox">Отличная работа! Вы сэкономили на 15% больше 🎉</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section"><h3>🎯 Цели</h3></div>
+    <div class="cols">
+      <div class="cols">
+        <input id="gName" placeholder="Название цели (например, MacBook) 💻">
+        <input id="gTarget" type="number" inputmode="numeric" placeholder="Сумма цели, в валюте профиля">
+      </div>
+      <div class="cols">
+        <input id="gSaved" type="number" inputmode="numeric" placeholder="Уже накоплено">
+        <button class="btn primary" id="addGoal">➕ Добавить цель</button>
+      </div>
+    </div>
+    <div class="goalList" id="goalList" style="margin-top:12px"></div>
+    <div style="text-align:right;margin-top:6px"><button class="btn ghost" id="clearGoals">🗑️ Очистить все</button></div>
+  </div>
+
+  <div class="card">
+    <div class="section"><h3>🧮 Калькулятор финансовых целей</h3></div>
+    <div class="cols">
+      <input id="cTarget" type="number" placeholder="Сумма цели">
+      <input id="cHave" type="number" placeholder="Уже накоплено">
+    </div>
+    <div class="cols" style="margin-top:8px">
+      <input id="cMonths" type="number" placeholder="Срок, месяцев">
+      <select id="cInfl">
+        <option value="0.08">📊 Инфляция: 8%/год</option>
+        <option value="0.12">📊 Инфляция: 12%/год</option>
+        <option value="0.00">🚫 Не учитывать инфляцию</option>
+      </select>
+    </div>
+    <div class="section" style="margin-top:10px">
+      <button class="btn primary" id="calc">🧠 Рассчитать план</button>
+      <div class="chip" id="calcOut">0 / мес</div>
+    </div>
+    <div class="tiny">Формула: ((цель×(1+инфл/12×мес) − накоплено) / мес).</div>
+  </div>
+
+  <div class="card">
+    <div class="section"><h3>✉️ Обратная связь</h3></div>
+    <div class="cols">
+      <input id="fName" placeholder="Имя">
+      <input id="fEmail" placeholder="Email">
+    </div>
+    <textarea id="fMsg" rows="4" placeholder="Поделитесь своими мыслями… 😊"></textarea>
+    <div class="section" style="margin-top:10px">
+      <div class="tiny">Письмо откроется в вашей почте.</div>
+      <button class="btn primary" id="send">📨 Отправить</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button onclick="toTop()">🏠 Главная</button>
+    <button onclick="scrollToEl('#goalList')">🎯 Цели</button>
+    <button onclick="scrollToEl('#calc')">🧮 Калькулятор</button>
+    <button onclick="scrollToEl('#fMsg')">💬 Контакты</button>
+  </div>
+</div>
+
+<script>
+/* helpers */
+const $=s=>document.querySelector(s);
+const fmt=n=>isNaN(n)?'—':n.toLocaleString('ru-RU');
+function toTop(){window.scrollTo({top:0,behavior:'smooth'})}
+function scrollToEl(sel){const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth'})}
+
+/* профиль из регистрации */
+const name = localStorage.getItem('pp_name')||'друг';
+const salary = Number(localStorage.getItem('pp_salary')||0);
+const cur = localStorage.getItem('pp_currency')||'KZT';
+const curSign = {KZT:'₸',RUB:'₽',USD:'$'}[cur] || '₸';
+
+$('#hello').textContent = `Привет, ${name} ✨`;
+$('#kpi-balance').textContent = `${curSign} ${fmt(salary)}`;
+$('#kpi-exp').textContent = `${curSign} ${fmt(Math.round(salary*0.68))}`;
+$('#edit').onclick=()=>location.href='index.html';
+
+/* мини-график (без библиотек) */
+(function(){
+  const c=$('#chart'), ctx=c.getContext('2d');
+  const W=c.width=c.clientWidth*2, H=c.height=c.clientHeight*2; ctx.scale(2,2);
+  const months=['Янв','Фев','Мар','Апр','Май','Июн'];
+  const income=[0.95,1.0,0.98,1.03,1.06,1.1].map(x=>salary*x/1000);
+  const expense=[0.60,0.62,0.64,0.61,0.59,0.62].map(x=>salary*x/1000);
+  const max=Math.max(...income,...expense)*1.35;
+
+  ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=1;
+  for(let y=0;y<=5;y++){const yy=10+(200/5)*y; ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(c.clientWidth,yy); ctx.stroke();}
+  function plot(vals,color,fill){
+    ctx.beginPath();
+    vals.forEach((v,i)=>{
+      const x=20+i*((c.clientWidth-40)/(vals.length-1));
+      const y=10+(1-v/max)*200;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+    if(fill){
+      ctx.lineTo(c.clientWidth,210); ctx.lineTo(20,210); ctx.closePath();
+      const g=ctx.createLinearGradient(0,0,0,210); g.addColorStop(0,color+'55'); g.addColorStop(1,color+'05');
+      ctx.fillStyle=g; ctx.fill();
+    }
+  }
+  plot(income,'#16a34a',true);
+  plot(expense,'#ef4444',true);
+  ctx.fillStyle='#334155'; ctx.font='12px system-ui';
+  months.forEach((m,i)=>{const x=20+i*((c.clientWidth-40)/(months.length-1)); ctx.fillText(m,x-8,230);});
+})();
+
+/* курсы валют: Frankfurter → exchangerate.host → демо */
+const r1=$('#r1'), r2=$('#r2'), r3=$('#r3'), rateSrc=$('#rateSrc');
+async function fetchJSON(url, timeout=7000){
+  const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),timeout);
+  try{ const res=await fetch(url,{signal:ctrl.signal}); if(!res.ok) throw new Error('HTTP '+res.status); return await res.json(); }
+  finally{ clearTimeout(t); }
+}
+async function fetchRates(){
+  try{
+    const usd = await fetchJSON('https://api.frankfurter.app/latest?from=USD&to=KZT,RUB');
+    const kzt = await fetchJSON('https://api.frankfurter.app/latest?from=KZT&to=RUB');
+    const usd_kzt=usd.rates.KZT, usd_rub=usd.rates.RUB, kzt_rub=kzt.rates.RUB;
+    if(!usd_kzt || !usd_rub || !kzt_rub) throw new Error('no rates');
+    r1.textContent='₸ '+usd_kzt.toFixed(2);
+    r2.textContent='₽ '+usd_rub.toFixed(2);
+    r3.textContent='₽ '+kzt_rub.toFixed(4);
+    rateSrc.textContent='Источник: frankfurter.app ✅';
+  }catch(e){
+    try{
+      const usdBase=await fetchJSON('https://api.exchangerate.host/latest?base=USD&symbols=KZT,RUB');
+      const kztBase=await fetchJSON('https://api.exchangerate.host/latest?base=KZT&symbols=RUB');
+      const usd_kzt=usdBase.rates?.KZT, usd_rub=usdBase.rates?.RUB, kzt_rub=kztBase.rates?.RUB;
+      if(!usd_kzt || !usd_rub || !kzt_rub) throw new Error('fallback no rates');
+      r1.textContent='₸ '+usd_kzt.toFixed(2);
+      r2.textContent='₽ '+usd_rub.toFixed(2);
+      r3.textContent='₽ '+kzt_rub.toFixed(4);
+      rateSrc.textContent='Источник: exchangerate.host ✅';
+    }catch(e2){
+      const rnd=(a,b)=>(a+(Math.random()*(b-a))).toFixed(2);
+      r1.textContent='₸ '+rnd(470,500);
+      r2.textContent='₽ '+rnd(88,100);
+      r3.textContent='₽ '+(Math.random()*(0.24-0.18)+0.18).toFixed(3);
+      rateSrc.textContent='Нет сети / API недоступен — демо-курсы 🎯';
+      console.warn('Rates error:', e, e2);
+    }
+  }
+}
+fetchRates(); $('#updRates').onclick=fetchRates;
+
+/* советы */
+const tips=[
+  '🛟 Подушка безопасности 3–6 месяцев расходов.',
+  '📅 Автопополнение в день зарплаты — меньше соблазнов.',
+  '📉 Пересмотрите подписки — +10–15% экономии.',
+  '🎯 Большую цель разбей на этапы с датами.',
+  '💳 50/30/20: нужное / желания / накопления.',
+  '📈 Индексируй взнос на инфляцию раз в год.'
+];
+let tipI=Number(localStorage.getItem('pp_tipI')||0)%tips.length;
+function showTip(){ $('#tipBox').textContent=tips[tipI]; $('#tipIndex').textContent=(tipI+1)+'/'+tips.length; }
+showTip();
+$('#nextTip').onclick=()=>{ tipI=(tipI+1)%tips.length; localStorage.setItem('pp_tipI',tipI); showTip(); };
+
+/* цели (CRUD) */
+const K='pp_goals';
+let goals=JSON.parse(localStorage.getItem(K)||'[]');
+function saveGoals(){ localStorage.setItem(K, JSON.stringify(goals)); }
+function renderGoals(){
+  const wrap=$('#goalList'); wrap.innerHTML='';
+  if(goals.length===0){ wrap.innerHTML='<div class="tiny">Пока пусто — добавьте первую цель 👇</div>'; return; }
+  goals.forEach((g,i)=>{
+    const pct=Math.min(100,Math.round((g.saved/g.target)*100||0));
+    const el=document.createElement('div'); el.className='goal';
+    el.innerHTML=`
+      <div class="goalTop">
+        <div><b>${g.name}</b>
+          <div class="tiny">${fmt(g.saved)} из ${fmt(g.target)} ${g.currency||curSign} · <span class="chip">${pct}%</span></div>
+        </div>
+        <div>
+          <button class="btn ghost" data-edit>✏️ Редактировать</button>
+          <button class="btn secondary" data-del>🗑️ Удалить</button>
+        </div>
+      </div>
+      <div class="progress"><i style="width:${pct}%"></i></div>`;
+    el.querySelector('[data-del]').onclick=()=>{ goals.splice(i,1); saveGoals(); renderGoals(); };
+    el.querySelector('[data-edit]').onclick=()=>{
+      const name=prompt('Название',g.name)??g.name;
+      const target=Number(prompt('Сумма цели',g.target)??g.target);
+      const saved=Number(prompt('Уже накоплено',g.saved)??g.saved);
+      goals[i]={...g,name,target,saved}; saveGoals(); renderGoals();
+    };
+    wrap.appendChild(el);
+  });
+}
+renderGoals();
+$('#addGoal').onclick=()=>{
+  const name=$('#gName').value.trim(), target=Number($('#gTarget').value), saved=Number($('#gSaved').value||0);
+  if(!name || !target){ alert('Введите название и сумму цели'); return; }
+  goals.push({name,target,saved,currency:curSign}); saveGoals(); renderGoals();
+  $('#gName').value=''; $('#gTarget').value=''; $('#gSaved').value='';
+};
+$('#clearGoals').onclick=()=>{ if(confirm('Удалить все цели?')){ goals=[]; saveGoals(); renderGoals(); } };
+
+/* калькулятор */
+$('#calc').onclick=()=>{
+  const S=Number($('#cTarget').value||0), H=Number($('#cHave').value||0), M=Math.max(1,Number($('#cMonths').value||1));
+  const infl=Number($('#cInfl').value||0);
+  const need=Math.max(0, S*(1+infl/12*M) - H);
+  const per=Math.ceil(need/M);
+  $('#calcOut').textContent = `${fmt(per)} ${curSign} / мес`;
+};
+
+/* обратная связь */
+$('#send').onclick=()=>{
+  const subject=encodeURIComponent('ProsperPay — обратная связь');
+  const body=encodeURIComponent(`Имя: ${($('#fName').value||'').trim()}\nEmail: ${($('#fEmail').value||'').trim()}\n\n${($('#fMsg').value||'').trim()}`);
+  location.href=`mailto:samira.kurbanova.03@inbox.ru?subject=${subject}&body=${body}`;
+};
+</script>
+</body>
+</html>
